@@ -65,8 +65,16 @@ const tokenManager = {
         localStorage.removeItem('loginId');
     },
 
+
     // 기존 호환성을 위한 get 메서드 (accessToken 반환)
     get() {
         return localStorage.getItem('accessToken');
     }
+
+    getToken(){
+
+        return this.get();
+
+    }
+
 };
