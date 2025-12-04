@@ -1,0 +1,8 @@
+### [학생봇] 내가 가르쳐주기 (마이크로프로세서 예시)
+POST http://localhost:8080/api/student-bot/ask
+Content-Type: application/json
+
+{
+  "question": "마이크로프로세서 어셈블리에서 MOV는 데이터를 이동시키는 명령어라구!",
+  "difficulty": "INTERMEDIATE"
+}
