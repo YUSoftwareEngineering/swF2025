@@ -7,21 +7,16 @@
 */
 
 package com.example.SWEnginnering2025.service;
-import com.example.SWEnginnering2025.dto.DailyCalendarDto;
-import com.example.SWEnginnering2025.dto.WeeklyCalendarDto;
+import com.example.SWEnginnering2025.dto.*;
 import com.example.SWEnginnering2025.model.Goal;
 import com.example.SWEnginnering2025.model.GoalStatus;
 import com.example.SWEnginnering2025.repository.GoalRepository;
-import com.example.SWEnginnering2025.dto.MonthlyCalendarDto;
+
 import java.time.YearMonth;
 import java.time.format.TextStyle;
 import java.util.Locale;
 
 import com.example.SWEnginnering2025.model.AchievementColor;
-import com.example.SWEnginnering2025.dto.CreateGoalRequest;
-import com.example.SWEnginnering2025.dto.GoalBulkUpdateRequest;
-import com.example.SWEnginnering2025.dto.GoalResponse;
-import com.example.SWEnginnering2025.dto.GoalStatusRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -233,6 +228,34 @@ public class GoalService { // GoalService 안에서만 쓸 수 있고, 생성자
 
         // 2. 공통 메서드로 색상 결정
         return decideAchievementColor(goals);
+    }
+
+    // 🔹 프로필 페이지용: 사용자 목표 통계
+    @Transactional(readOnly = true)
+    public GoalStatsResponse getGoalStats(Long userId) {
+        // 해당 사용자의 모든 목표 조회
+        List<Goal> goals = goalRepository.findByUserId(userId);
+
+        // 총 완료 수
+        long totalCompleted = goals.stream()
+                .filter(g -> g.getStatus() == GoalStatus.COMPLETED)
+                .count();
+
+        // 최근 완료 목표 5개 (updatedAt 기준 내림차순)
+        List<RecentGoalInfo> recentCompleted = goals.stream()
+                .filter(g -> g.getStatus() == GoalStatus.COMPLETED)
+                .sorted(Comparator.comparing(Goal::getUpdatedAt,
+                                Comparator.nullsLast(Comparator.naturalOrder()))
+                        .reversed())
+                .limit(5)
+                .map(g -> new RecentGoalInfo(
+                        g.getId(),
+                        g.getTitle(),
+                        g.getUpdatedAt()
+                ))
+                .collect(Collectors.toList());
+
+        return new GoalStatsResponse(totalCompleted, recentCompleted);
     }
 
     // 1) 해당 날짜(또는 리스트)의 완료 개수만 세는 공통 메서드

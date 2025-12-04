@@ -37,4 +37,7 @@ public interface GoalRepository extends JpaRepository<Goal, Long> {
     // 특정 하루에 대한 목표들 상세 조회용
     // 이 사용자(userId)의 목표 중에서, 날짜가 date 인 것만 전부 찾아와라
     List<Goal> findByUserIdAndTargetDate(Long userId, LocalDate targetDate);
+
+    // [추가] 프로필 통계용: 특정 사용자의 모든 목표
+    List<Goal> findByUserId(Long userId);
 }

@@ -6,12 +6,10 @@
 
 package com.example.SWEnginnering2025.controller;
 
+import com.example.SWEnginnering2025.dto.*;
 import com.example.SWEnginnering2025.model.AchievementColor;
-import com.example.SWEnginnering2025.dto.CreateGoalRequest;
-import com.example.SWEnginnering2025.dto.GoalBulkUpdateRequest;
-import com.example.SWEnginnering2025.dto.GoalResponse;
-import com.example.SWEnginnering2025.dto.GoalStatusRequest;
 import com.example.SWEnginnering2025.service.GoalService;
+import com.example.SWEnginnering2025.util.JwtTokenProvider;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -26,9 +24,11 @@ import java.time.LocalDate;
 public class GoalController {
 
     private final GoalService goalService;
+    private final JwtTokenProvider jwtTokenProvider;   // 🔹 추가
 
-    public GoalController(GoalService goalService) {
+    public GoalController(GoalService goalService, JwtTokenProvider jwtTokenProvider) {
         this.goalService = goalService;
+        this.jwtTokenProvider = jwtTokenProvider; // [추가]
     }
 
     // 1. 목표 생성 (POST)
@@ -80,5 +80,18 @@ public class GoalController {
     public ResponseEntity<AchievementColor> getAchievementColor(@RequestParam LocalDate date) {
         AchievementColor color = goalService.getAchievementColor(date);
         return ResponseEntity.ok(color);
+    }
+
+    // [추가] 프로필 페이지 - 내 목표 통계
+    @GetMapping("/stats")
+    public ResponseEntity<GoalStatsResponse> getGoalStats(
+            @RequestHeader("Authorization") String authHeader
+    ) {
+        // "Bearer xxx.yyy.zzz" 에서 토큰만 분리
+        String token = authHeader.replace("Bearer ", "").trim();
+        Long userId = jwtTokenProvider.getUserIdFromToken(token);
+
+        GoalStatsResponse stats = goalService.getGoalStats(userId);
+        return ResponseEntity.ok(stats);
     }
 }
